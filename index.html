@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fishing Data Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-box h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .location-btn {
+            margin-top: 8px;
+            background: #27ae60;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+
+        .location-btn:hover {
+            background: #229954;
+        }
+
+        .map-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .map-link:hover {
+            text-decoration: underline;
+        }
+
+        .coords {
+            font-size: 0.85em;
+            color: #666;
+            font-style: italic;
+        }
+
+        select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+            background: white;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .location-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .location-card h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .location-card p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .location-actions {
+            margin-top: 10px;
+        }
+
+        .location-actions button {
+            margin-right: 5px;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎣 Fishing Data Tracker</h1>
+            <p>Track your catches and analyze your fishing success</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('log')">Log Catch</button>
+            <button class="tab" onclick="switchTab('history')">History</button>
+            <button class="tab" onclick="switchTab('stats')">Statistics</button>
+            <button class="tab" onclick="switchTab('locations')">Saved Locations</button>
+        </div>
+
+        <div id="log" class="tab-content active">
+            <div class="card">
+                <h2>Log New Catch</h2>
+                <form id="catchForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="time">Time</label>
+                            <input type="time" id="time">
+                        </div>
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <select id="savedLocationSelect" onchange="useSavedLocation()">
+                                <option value="">-- Select Saved Location --</option>
+                            </select>
+                            <input type="text" id="location" placeholder="Lake, River, etc." required>
+                            <button type="button" class="location-btn" onclick="getLocation()">📍 Get Current Location</button>
+                        </div>
+                        <div class="form-group">
+                            <label for="species">Species</label>
+                            <input type="text" id="species" placeholder="Bass, Trout, etc." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="weight">Weight (lbs)</label>
+                            <input type="number" id="weight" step="0.1" placeholder="0.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="length">Length (inches)</label>
+                            <input type="number" id="length" step="0.1" placeholder="0.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="bait">Bait/Lure</label>
+                            <input type="text" id="bait" placeholder="What did you use?">
+                        </div>
+                        <div class="form-group">
+                            <label for="weather">Weather</label>
+                            <input type="text" id="weather" placeholder="Auto-filled or manual entry">
+                            <button type="button" class="location-btn" onclick="getWeatherData()" style="margin-top: 8px;">🌤️ Get Weather Data</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" placeholder="Weather conditions, time of day, etc."></textarea>
+                    </div>
+                    <button type="submit">Add Catch</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="history" class="tab-content">
+            <div class="card">
+                <h2>Catch History</h2>
+                <div id="historyTable"></div>
+            </div>
+        </div>
+
+        <div id="stats" class="tab-content">
+            <div class="card">
+                <h2>Statistics</h2>
+                <div class="stats-grid" id="statsGrid"></div>
+            </div>
+        </div>
+
+        <div id="locations" class="tab-content">
+            <div class="card">
+                <h2>Saved Locations</h2>
+                <form id="locationForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="locationNickname">Location Nickname</label>
+                            <input type="text" id="locationNickname" placeholder="e.g., Secret Bass Spot" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="locationLat">Latitude</label>
+                            <input type="number" id="locationLat" step="0.000001" placeholder="e.g., 40.7128">
+                        </div>
+                        <div class="form-group">
+                            <label for="locationLon">Longitude</label>
+                            <input type="number" id="locationLon" step="0.000001" placeholder="e.g., -74.0060">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="locationNotes">Notes (Optional)</label>
+                        <textarea id="locationNotes" placeholder="Best times, conditions, etc."></textarea>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="location-btn" onclick="getCurrentLocationForSave()">📍 Use Current Location</button>
+                        <button type="submit">Save Location</button>
+                    </div>
+                </form>
+                <div id="savedLocationsList" style="margin-top: 30px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let catches = [];
+        let savedLocations = [];
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            document.getElementById('date').valueAsDate = new Date();
+            updateDisplay();
+            updateSavedLocationsDropdown();
+        });
+
+        // Form submission
+        document.getElementById('catchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newCatch = {
+                id: Date.now(),
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value || null,
+                location: document.getElementById('location').value,
+                latitude: document.getElementById('latitude').value || null,
+                longitude: document.getElementById('longitude').value || null,
+                species: document.getElementById('species').value,
+                weight: parseFloat(document.getElementById('weight').value) || 0,
+                length: parseFloat(document.getElementById('length').value) || 0,
+                bait: document.getElementById('bait').value,
+                weather: document.getElementById('weather').value || null,
+                notes: document.getElementById('notes').value
+            };
+
+            catches.push(newCatch);
+            saveData();
+            updateDisplay();
+            
+            // Reset form
+            document.getElementById('catchForm').reset();
+            document.getElementById('date').valueAsDate = new Date();
+            document.getElementById('savedLocationSelect').value = '';
+            
+            switchTab('history');
+            alert('Catch logged successfully!');
+        });
+
+        // Location form submission
+        document.getElementById('locationForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const nickname = document.getElementById('locationNickname').value.trim();
+            const lat = document.getElementById('locationLat').value;
+            const lon = document.getElementById('locationLon').value;
+            
+            if (!nickname) {
+                alert('Please enter a location nickname');
+                return;
+            }
+            
+            const newLocation = {
+                id: Date.now(),
+                nickname: nickname,
+                latitude: lat ? parseFloat(lat) : null,
+                longitude: lon ? parseFloat(lon) : null,
+                notes: document.getElementById('locationNotes').value
+            };
+
+            savedLocations.push(newLocation);
+            saveData();
+            updateSavedLocationsList();
+            updateSavedLocationsDropdown();
+            
+            // Reset form
+            document.getElementById('locationForm').reset();
+            alert('Location saved successfully!');
+        });
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`.tab[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            updateHistory();
+            updateStats();
+            updateSavedLocationsList();
+        }
+
+        function updateHistory() {
+            const historyDiv = document.getElementById('historyTable');
+            
+            if (catches.length === 0) {
+                historyDiv.innerHTML = '<div class="empty-state">No catches logged yet. Start tracking your fishing adventures!</div>';
+                return;
+            }
+
+            const sortedCatches = [...catches].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            historyDiv.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Location</th>
+                            <th>Species</th>
+                            <th>Weight (lbs)</th>
+                            <th>Length (in)</th>
+                            <th>Bait</th>
+                            <th>Weather</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${sortedCatches.map(c => `
+                            <tr>
+                                <td>
+                                    ${new Date(c.date).toLocaleDateString()}
+                                    ${c.time ? `<br><span class="coords">${formatTime(c.time)}</span>` : ''}
+                                </td>
+                                <td>
+                                    ${c.location}
+                                    ${c.latitude && c.longitude ? 
+                                        `<br><span class="coords">(${parseFloat(c.latitude).toFixed(4)}, ${parseFloat(c.longitude).toFixed(4)})</span>
+                                        <br><a href="https://www.google.com/maps?q=${c.latitude},${c.longitude}" target="_blank" class="map-link">View on Map</a>` 
+                                        : ''}
+                                </td>
+                                <td>${c.species}</td>
+                                <td>${c.weight || '-'}</td>
+                                <td>${c.length || '-'}</td>
+                                <td>${c.bait || '-'}</td>
+                                <td>${c.weather || '-'}</td>
+                                <td><button class="delete-btn" onclick="deleteCatch(${c.id})">Delete</button></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function updateStats() {
+            const statsDiv = document.getElementById('statsGrid');
+            
+            if (catches.length === 0) {
+                statsDiv.innerHTML = '<div class="empty-state">No statistics available yet.</div>';
+                return;
+            }
+
+            const totalCatches = catches.length;
+            const totalWeight = catches.reduce((sum, c) => sum + (c.weight || 0), 0);
+            const avgWeight = totalWeight / catches.filter(c => c.weight).length || 0;
+            const biggestCatch = Math.max(...catches.map(c => c.weight || 0));
+            const speciesCount = new Set(catches.map(c => c.species.toLowerCase())).size;
+
+            statsDiv.innerHTML = `
+                <div class="stat-box">
+                    <h3>${totalCatches}</h3>
+                    <p>Total Catches</p>
+                </div>
+                <div class="stat-box">
+                    <h3>${avgWeight.toFixed(1)}</h3>
+                    <p>Avg Weight (lbs)</p>
+                </div>
+                <div class="stat-box">
+                    <h3>${biggestCatch.toFixed(1)}</h3>
+                    <p>Biggest (lbs)</p>
+                </div>
+                <div class="stat-box">
+                    <h3>${speciesCount}</h3>
+                    <p>Species Caught</p>
+                </div>
+            `;
+        }
+
+        function deleteCatch(id) {
+            if (confirm('Are you sure you want to delete this catch?')) {
+                catches = catches.filter(c => c.id !== id);
+                saveData();
+                updateDisplay();
+            }
+        }
+
+        function saveData() {
+            const data = JSON.stringify({catches, savedLocations});
+            document.cookie = `fishingData=${encodeURIComponent(data)}; max-age=31536000; path=/`;
+        }
+
+        function loadData() {
+            const cookies = document.cookie.split('; ');
+            const dataCookie = cookies.find(c => c.startsWith('fishingData='));
+            
+            if (dataCookie) {
+                try {
+                    const data = decodeURIComponent(dataCookie.split('=')[1]);
+                    const parsed = JSON.parse(data);
+                    catches = parsed.catches || [];
+                    savedLocations = parsed.savedLocations || [];
+                } catch (e) {
+                    catches = [];
+                    savedLocations = [];
+                }
+            }
+        }
+
+        function getLocation() {
+            const locationBtn = event.target;
+            const originalText = locationBtn.textContent;
+            
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser');
+                return;
+            }
+
+            locationBtn.textContent = '📍 Getting location...';
+            locationBtn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    
+                    // Store coordinates in hidden fields
+                    let latField = document.getElementById('latitude');
+                    let lonField = document.getElementById('longitude');
+                    
+                    if (!latField) {
+                        latField = document.createElement('input');
+                        latField.type = 'hidden';
+                        latField.id = 'latitude';
+                        document.getElementById('catchForm').appendChild(latField);
+                    }
+                    
+                    if (!lonField) {
+                        lonField = document.createElement('input');
+                        lonField.type = 'hidden';
+                        lonField.id = 'longitude';
+                        document.getElementById('catchForm').appendChild(lonField);
+                    }
+                    
+                    latField.value = lat;
+                    lonField.value = lon;
+                    
+                    // Update location field with coordinates
+                    const locationInput = document.getElementById('location');
+                    if (!locationInput.value || locationInput.value.includes('Lat:')) {
+                        locationInput.value = `Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)}`;
+                    } else {
+                        locationInput.value += ` (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+                    }
+                    
+                    locationBtn.textContent = '✓ Location captured!';
+                    setTimeout(() => {
+                        locationBtn.textContent = originalText;
+                        locationBtn.disabled = false;
+                    }, 2000);
+                },
+                (error) => {
+                    let message = 'Unable to get location';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            message = 'Location permission denied. Please enable location access.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            message = 'Location information unavailable';
+                            break;
+                        case error.TIMEOUT:
+                            message = 'Location request timed out';
+                            break;
+                    }
+                    alert(message);
+                    locationBtn.textContent = originalText;
+                    locationBtn.disabled = false;
+                }
+            );
+        }
+
+        function getCurrentLocationForSave() {
+            const locationBtn = event.target;
+            const originalText = locationBtn.textContent;
+            
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser');
+                return;
+            }
+
+            locationBtn.textContent = '📍 Getting location...';
+            locationBtn.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    document.getElementById('locationLat').value = position.coords.latitude;
+                    document.getElementById('locationLon').value = position.coords.longitude;
+                    
+                    locationBtn.textContent = '✓ Location captured!';
+                    setTimeout(() => {
+                        locationBtn.textContent = originalText;
+                        locationBtn.disabled = false;
+                    }, 2000);
+                },
+                (error) => {
+                    let message = 'Unable to get location';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            message = 'Location permission denied. Please enable location access.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            message = 'Location information unavailable';
+                            break;
+                        case error.TIMEOUT:
+                            message = 'Location request timed out';
+                            break;
+                    }
+                    alert(message);
+                    locationBtn.textContent = originalText;
+                    locationBtn.disabled = false;
+                }
+            );
+        }
+
+        function updateSavedLocationsList() {
+            const listDiv = document.getElementById('savedLocationsList');
+            
+            if (savedLocations.length === 0) {
+                listDiv.innerHTML = '<div class="empty-state">No saved locations yet. Add your favorite fishing spots!</div>';
+                return;
+            }
+
+            listDiv.innerHTML = '<h3 style="margin-bottom: 15px;">Your Saved Locations</h3>' +
+                savedLocations.map(loc => `
+                    <div class="location-card">
+                        <h3>${loc.nickname}</h3>
+                        ${loc.latitude && loc.longitude ? 
+                            `<p class="coords">Coordinates: ${loc.latitude.toFixed(6)}, ${loc.longitude.toFixed(6)}</p>
+                            <p><a href="https://www.google.com/maps?q=${loc.latitude},${loc.longitude}" target="_blank" class="map-link">View on Google Maps</a></p>` 
+                            : '<p class="coords">No coordinates saved</p>'}
+                        ${loc.notes ? `<p><strong>Notes:</strong> ${loc.notes}</p>` : ''}
+                        <div class="location-actions">
+                            <button class="delete-btn" onclick="deleteLocation(${loc.id})">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function updateSavedLocationsDropdown() {
+            const select = document.getElementById('savedLocationSelect');
+            
+            select.innerHTML = '<option value="">-- Select Saved Location --</option>' +
+                savedLocations.map(loc => 
+                    `<option value="${loc.id}">${loc.nickname}</option>`
+                ).join('');
+        }
+
+        function useSavedLocation() {
+            const select = document.getElementById('savedLocationSelect');
+            const locationId = parseInt(select.value);
+            
+            if (!locationId) return;
+            
+            const location = savedLocations.find(loc => loc.id === locationId);
+            if (!location) return;
+            
+            document.getElementById('location').value = location.nickname;
+            
+            // Set coordinates if available
+            if (location.latitude && location.longitude) {
+                let latField = document.getElementById('latitude');
+                let lonField = document.getElementById('longitude');
+                
+                if (!latField) {
+                    latField = document.createElement('input');
+                    latField.type = 'hidden';
+                    latField.id = 'latitude';
+                    document.getElementById('catchForm').appendChild(latField);
+                }
+                
+                if (!lonField) {
+                    lonField = document.createElement('input');
+                    lonField.type = 'hidden';
+                    lonField.id = 'longitude';
+                    document.getElementById('catchForm').appendChild(lonField);
+                }
+                
+                latField.value = location.latitude;
+                lonField.value = location.longitude;
+            }
+        }
+
+        function deleteLocation(id) {
+            if (confirm('Are you sure you want to delete this saved location?')) {
+                savedLocations = savedLocations.filter(loc => loc.id !== id);
+                saveData();
+                updateSavedLocationsList();
+                updateSavedLocationsDropdown();
+            }
+        }
+
+        function formatTime(timeString) {
+            if (!timeString) return '';
+            const [hours, minutes] = timeString.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+
+        async function getWeatherData() {
+            const weatherBtn = event.target;
+            const originalText = weatherBtn.textContent;
+            
+            // Get latitude and longitude
+            let lat = document.getElementById('latitude')?.value;
+            let lon = document.getElementById('longitude')?.value;
+            
+            // If no coordinates, try to get them from current location
+            if (!lat || !lon) {
+                alert('Please add location coordinates first by clicking "Get Current Location" or selecting a saved location with coordinates.');
+                return;
+            }
+            
+            const date = document.getElementById('date').value;
+            if (!date) {
+                alert('Please select a date first.');
+                return;
+            }
+            
+            weatherBtn.textContent = '🌤️ Fetching weather...';
+            weatherBtn.disabled = true;
+            
+            try {
+                // Using Open-Meteo API (free, no API key required)
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,weathercode,precipitation_sum,windspeed_10m_max&timezone=auto&start_date=${date}&end_date=${date}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.daily) {
+                    const temp_max = data.daily.temperature_2m_max[0];
+                    const temp_min = data.daily.temperature_2m_min[0];
+                    const weathercode = data.daily.weathercode[0];
+                    const precipitation = data.daily.precipitation_sum[0];
+                    const windspeed = data.daily.windspeed_10m_max[0];
+                    
+                    // Convert weather code to description
+                    const weatherDesc = getWeatherDescription(weathercode);
+                    
+                    // Format weather string
+                    const weatherString = `${weatherDesc}, ${Math.round(temp_min)}°-${Math.round(temp_max)}°F, Wind: ${Math.round(windspeed)}mph${precipitation > 0 ? `, Rain: ${precipitation}mm` : ''}`;
+                    
+                    document.getElementById('weather').value = weatherString;
+                    weatherBtn.textContent = '✓ Weather loaded!';
+                } else {
+                    throw new Error('No weather data available');
+                }
+            } catch (error) {
+                console.error('Weather fetch error:', error);
+                alert('Unable to fetch weather data. You can manually enter weather conditions.');
+                weatherBtn.textContent = originalText;
+                weatherBtn.disabled = false;
+                return;
+            }
+            
+            setTimeout(() => {
+                weatherBtn.textContent = originalText;
+                weatherBtn.disabled = false;
+            }, 2000);
+        }
+        
+        function getWeatherDescription(code) {
+            const weatherCodes = {
+                0: 'Clear',
+                1: 'Mostly Clear',
+                2: 'Partly Cloudy',
+                3: 'Overcast',
+                45: 'Foggy',
+                48: 'Foggy',
+                51: 'Light Drizzle',
+                53: 'Drizzle',
+                55: 'Heavy Drizzle',
+                61: 'Light Rain',
+                63: 'Rain',
+                65: 'Heavy Rain',
+                71: 'Light Snow',
+                73: 'Snow',
+                75: 'Heavy Snow',
+                77: 'Snow Grains',
+                80: 'Light Showers',
+                81: 'Showers',
+                82: 'Heavy Showers',
+                85: 'Light Snow Showers',
+                86: 'Snow Showers',
+                95: 'Thunderstorm',
+                96: 'Thunderstorm with Hail',
+                99: 'Severe Thunderstorm'
+            };
+            return weatherCodes[code] || 'Unknown';
+        }
+    </script>
+</body>
+</html>
